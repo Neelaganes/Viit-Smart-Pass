@@ -1,12 +1,16 @@
 import logging
 import os
 from contextlib import asynccontextmanager
+from pathlib import Path
 
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import check_db_connection
 from app.routers import admin, auth, faculty, hod, principal, requests, students
+
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 logger = logging.getLogger("viit_smart_pass")
 
@@ -26,7 +30,8 @@ def _get_cors_origins() -> list[str]:
     raw = os.getenv("CORS_ORIGINS", "").strip()
     if not raw:
         return DEFAULT_CORS_ORIGINS
-    return [origin.strip() for origin in raw.split(",") if origin.strip()]
+    origins = [origin.strip().rstrip("/") for origin in raw.split(",") if origin.strip()]
+    return origins or DEFAULT_CORS_ORIGINS
 
 
 @asynccontextmanager
